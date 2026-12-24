@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b18">
+  <meta name="description" content="MTS TRAINING - Ton suivi sportif personnel">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>MTS TRAINING</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px;
+      background: #100b18; color: #f5efff;
+      font-family: Arial, sans-serif;
+    }
+    main { max-width: 700px; margin: auto; }
+    h1 { color: #b78aff; letter-spacing: 2px; }
+    .card {
+      background: #21172e; border: 1px solid #493267;
+      border-radius: 16px; padding: 18px; margin: 16px 0;
+    }
+    button, input, textarea {
+      font: inherit; border-radius: 10px; padding: 12px;
+    }
+    button {
+      background: #8954d8; color: white;
+      border: 0; cursor: pointer;
+    }
+    input, textarea {
+      background: #160f20; color: white;
+      border: 1px solid #684a8c; width: 100%;
+    }
+    label { display: block; margin: 12px 0; }
+    .muted { color: #b9a9ca; }
+    .check { accent-color: #a878f5; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>MTS TRAINING</h1>
+  <p class="muted">Ton entraînement. Ta régularité. Ta progression.</p>
+
+  <section class="card">
+    <h2>Ma journée</h2>
+    <p id="today"></p>
+    <label><input class="check" type="checkbox" id="exercise1"> Séance réalisée</label>
+    <label><input class="check" type="checkbox" id="exercise2"> Mobilité réalisée</label>
+    <button onclick="finishDay()">Valider ma journée</button>
+    <p id="status" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Mon suivi</h2>
+    <p>Journées validées : <strong id="total">0</strong></p>
+    <label>Énergie après la séance (1 à 5)
+      <input type="number" id="energy" min="1" max="5">
+    </label>
+    <label>Mobilité (1 à 5)
+      <input type="number" id="mobility" min="1" max="5">
+    </label>
+    <label>Endurance (1 à 5)
+      <input type="number" id="endurance" min="1" max="5">
+    </label>
+    <label>Notes personnelles
+      <textarea id="notes" rows="3" placeholder="Comment s'est passée ma journée ?"></textarea>
+    </label>
+    <button onclick="saveNotes()">Enregistrer mon suivi</button>
+    <p id="saved" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Mes 52 semaines</h2>
+    <p class="muted">Ton objectif : avancer régulièrement, à ton rythme.</p>
+    <p id="weeks"></p>
+  </section>
+</main>
+<script>
+  const key = "mts-training-data";
+  let data = JSON.parse(localStorage.getItem(key) || '{"days":{},"notes":{}}');
+  const date = new Date().toLocaleDateString("fr-CA");
+  document.getElementById("today").textContent =
+    new Date().toLocaleDateString("fr-CH", {weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+  function render() {
+    const day = data.days[date] || {};
+    document.getElementById("exercise1").checked = !!day.exercise1;
+    document.getElementById("exercise2").checked = !!day.exercise2;
+    document.getElementById("status").textContent = day.done ? "Journée validée !" : "Journée pas encore validée.";
+    document.getElementById("total").textContent =
+      Object.values(data.days).filter(d => d.done).length;
+    const n = data.notes[date] || {};
+    ["energy","mobility","endurance","notes"].forEach(id => {
+      document.getElementById(id).value = n[id] || "";
+    });
+    document.getElementById("weeks").textContent =
+      "Semaines suivies : " + Math.min(52, new Set(Object.keys(data.days)).size) + " / 52";
+  }
+  function persist() {
+    localStorage.setItem(key, JSON.stringify(data));
+    render();
+  }
+  function finishDay() {
+    data.days[date] = {
+      exercise1: document.getElementById("exercise1").checked,
+      exercise2: document.getElementById("exercise2").checked,
+      done: true
+    };
+    persist();
+  }
+  function saveNotes() {
+    data.notes[date] = {};
+    ["energy","mobility","endurance","notes"].forEach(id => {
+      data.notes[date][id] = document.getElementById(id).value;
+    });
+    persist();
+    document.getElementById("saved").textContent = "Suivi enregistré !";
+  }
+  render();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js");
+  }
+</script>
+</body>
+</html>
