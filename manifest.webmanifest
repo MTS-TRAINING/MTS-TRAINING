@@ -1,0 +1,11 @@
+
+{
+  "name": "MTS TRAINING",
+  "short_name": "MTS TRAINING",
+  "description": "Ton suivi sportif personnel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#100b18",
+  "theme_color": "#100b18"
+}
