@@ -36,12 +36,12 @@ label input[type=checkbox]{width:auto;accent-color:#a878f5;margin-right:8px}
 .muted{color:#b9a9ca}
 .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
 .week{background:#21172e;border:1px solid #493267;border-radius:9px;padding:12px 3px;text-align:center;font-size:13px}
-.week.done{background:#285b42;border-color:#4ca879}
 .bar{height:9px;background:#30223f;border-radius:20px;overflow:hidden;margin-top:9px}
 .bar span{display:block;height:100%;background:#a66aff;width:0}
 .day-row{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:10px 0}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 .secondary{background:#30223f}
+.danger{background:#8b354b}
 .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
 .calendar-head h3{margin:0;text-align:center}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -53,7 +53,6 @@ label input[type=checkbox]{width:auto;accent-color:#a878f5;margin-right:8px}
 .calendar-day.selected{box-shadow:0 0 0 2px #bd8cff}
 .calendar-day small{font-size:10px;color:#d9c5f4}
 .calendar-day.done small{color:#c8ffdc}
-.calendar-detail{margin-top:16px}
 @media(max-width:500px){
 main{padding:14px}header{padding:16px}
 .day-row{grid-template-columns:1fr;gap:4px}
@@ -77,8 +76,8 @@ main{padding:14px}header{padding:16px}
 </nav>
 </div>
 </header>
-<main>
 
+<main>
 <section id="dashboard" class="page active">
 <h2>Tableau de bord</h2>
 <p class="muted" id="today"></p>
@@ -88,18 +87,29 @@ main{padding:14px}header{padding:16px}
 <div class="card"><p class="muted">Énergie moyenne</p><div class="stat" id="averageEnergy">—</div></div>
 </div>
 <div class="card">
-<h2>Ma journée</h2>
+<h2>Ma journée sélectionnée</h2>
+<p class="muted" id="selectedLabel"></p>
 <label><input type="checkbox" id="session"> Séance réalisée</label>
 <label><input type="checkbox" id="mobilityDone"> Mobilité réalisée</label>
+<div class="actions">
 <button onclick="finishDay()">Valider ma journée</button>
+<button class="danger" onclick="cancelDay()">Annuler ma journée</button>
+</div>
 <p class="muted" id="dayStatus"></p>
 </div>
 <div class="card">
-<h2>Mon suivi du jour</h2>
-<label>Énergie ressentie (1 à 5)<select id="energy"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-<label>Mobilité / aisance (1 à 5)<select id="mobility"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-<label>Endurance ressentie (1 à 5)<select id="endurance"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
-<label>Notes personnelles<textarea id="notes" rows="3" placeholder="Comment s'est passée ma journée ?"></textarea></label>
+<h2>Mon suivi</h2>
+<label>Énergie ressentie (1 à 5)
+<select id="energy"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+</label>
+<label>Mobilité / aisance (1 à 5)
+<select id="mobility"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+</label>
+<label>Endurance ressentie (1 à 5)
+<select id="endurance"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select>
+</label>
+<label>Notes personnelles
+<textarea id="notes" rows="3" placeholder="Comment s'est passée ma journée ?"></textarea></label>
 <button onclick="saveNotes()">Enregistrer mon suivi</button>
 <p class="muted" id="saved"></p>
 </div>
@@ -107,7 +117,7 @@ main{padding:14px}header{padding:16px}
 
 <section id="program" class="page">
 <h2>Mon programme hebdomadaire</h2>
-<p class="muted">Personnalise librement le contenu de chaque journée.</p>
+<p class="muted">Modifie tes activités ou déplace une séance vers un autre jour.</p>
 <div class="card" id="programFields"></div>
 <button onclick="saveProgram()">Enregistrer mon programme</button>
 <p class="muted" id="programStatus"></p>
@@ -115,7 +125,7 @@ main{padding:14px}header{padding:16px}
 
 <section id="weeks" class="page">
 <h2>Mes 52 semaines</h2>
-<p class="muted">Chaque case représente une semaine avec au moins une journée enregistrée.</p>
+<p class="muted">Semaines avec au moins une journée enregistrée.</p>
 <div class="card">
 <div class="stat" id="weekProgress">0 / 52</div>
 <div class="bar"><span id="weekBar"></span></div>
@@ -126,26 +136,27 @@ main{padding:14px}header{padding:16px}
 
 <section id="calendar" class="page">
 <h2>Mon calendrier</h2>
-<p class="muted">Retrouve tes journées enregistrées et consulte ton suivi.</p>
+<p class="muted">Sélectionne une date pour consulter ou modifier ton suivi.</p>
 <div class="card">
 <div class="calendar-head">
-<button class="secondary" onclick="changeMonth(-1)" aria-label="Mois précédent">‹</button>
+<button class="secondary" onclick="changeMonth(-1)">‹</button>
 <h3 id="calendarMonth"></h3>
-<button class="secondary" onclick="changeMonth(1)" aria-label="Mois suivant">›</button>
+<button class="secondary" onclick="changeMonth(1)">›</button>
 </div>
 <div class="calendar-grid" id="calendarNames"></div>
 <div class="calendar-grid" id="calendarDays"></div>
-<p class="muted">🟢 Journée validée · Violet : aujourd'hui</p>
+<p class="muted">🟢 Journée validée · Violet : aujourd'hui · Contour : date sélectionnée</p>
 </div>
-<div class="card calendar-detail" id="calendarDetail">
-<h3>Sélectionne une journée</h3>
-<p class="muted">Les informations enregistrées apparaîtront ici.</p>
+<div class="card">
+<h3 id="calendarDetailTitle">Sélectionne une journée</h3>
+<p class="muted">Tu peux modifier directement cette journée depuis le tableau de bord.</p>
+<button onclick="editSelectedDay()">Modifier cette journée</button>
 </div>
 </section>
 
 <section id="journal" class="page">
 <h2>Mon journal personnel</h2>
-<p class="muted">Retrouve ici les notes de tes journées enregistrées.</p>
+<p class="muted">Retrouve les notes de tes journées enregistrées.</p>
 <div id="journalEntries"></div>
 </section>
 
@@ -153,7 +164,7 @@ main{padding:14px}header{padding:16px}
 <h2>Paramètres</h2>
 <div class="card">
 <h3>Sauvegarder mes données</h3>
-<p class="muted">Télécharge une copie de tes données pour les conserver ou les transférer.</p>
+<p class="muted">Télécharge une copie de tes données.</p>
 <button onclick="exportData()">Exporter mes données</button>
 </div>
 <div class="card">
@@ -162,7 +173,7 @@ main{padding:14px}header{padding:16px}
 <button onclick="importData()">Importer</button>
 <p class="muted" id="importStatus"></p>
 </div>
-<p class="muted">Les données sont actuellement enregistrées dans le navigateur de cet appareil.</p>
+<p class="muted">Les données sont enregistrées dans le navigateur de cet appareil.</p>
 </section>
 </main>
 
@@ -207,15 +218,32 @@ document.querySelectorAll("nav button").forEach(button=>{
 button.addEventListener("click",()=>showPage(button.dataset.page));
 });
 
+function loadSelectedDay(){
+const current=data.days[selectedDate]||{};
+const note=data.notes[selectedDate]||{};
+document.getElementById("selectedLabel").textContent="Date : "+new Date(selectedDate+"T12:00:00").toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("session").checked=!!current.exercise1;
+document.getElementById("mobilityDone").checked=!!current.exercise2;
+document.getElementById("dayStatus").textContent=current.done?"Journée validée !":"Journée non validée.";
+["energy","mobility","endurance","notes"].forEach(id=>document.getElementById(id).value=note[id]||"");
+}
+
 function finishDay(){
-const old=data.days[date]||{};
-data.days[date]={...old,exercise1:document.getElementById("session").checked,exercise2:document.getElementById("mobilityDone").checked,done:true};
+const old=data.days[selectedDate]||{};
+data.days[selectedDate]={...old,exercise1:document.getElementById("session").checked,exercise2:document.getElementById("mobilityDone").checked,done:true};
 save();
-document.getElementById("dayStatus").textContent="Journée enregistrée !";
+document.getElementById("dayStatus").textContent="Journée validée !";
+}
+
+function cancelDay(){
+if(!data.days[selectedDate])return;
+data.days[selectedDate].done=false;
+save();
+document.getElementById("dayStatus").textContent="Validation annulée. Tes notes sont conservées.";
 }
 
 function saveNotes(){
-data.notes[date]={
+data.notes[selectedDate]={
 energy:document.getElementById("energy").value,
 mobility:document.getElementById("mobility").value,
 endurance:document.getElementById("endurance").value,
@@ -223,6 +251,11 @@ notes:document.getElementById("notes").value
 };
 save();
 document.getElementById("saved").textContent="Suivi enregistré !";
+}
+
+function editSelectedDay(){
+showPage("dashboard");
+loadSelectedDay();
 }
 
 function weekNumber(d){
@@ -253,6 +286,22 @@ function saveProgram(){
 days.forEach((day,i)=>data.program[i]=document.getElementById("program"+i).value);
 save();
 document.getElementById("programStatus").textContent="Programme enregistré !";
+}
+
+function moveSession(from,to){
+if(from===to)return;
+const source=data.program[from]||"";
+const destination=data.program[to]||"";
+if(!source.trim()){
+document.getElementById("programStatus").textContent="Aucune séance à déplacer depuis ce jour.";
+return;
+}
+if(destination.trim()&&!confirm("Le jour de destination contient déjà une activité. Veux-tu échanger les deux contenus ?"))return;
+data.program[from]=destination;
+data.program[to]=source;
+save();
+renderProgram();
+document.getElementById("programStatus").textContent="Séance déplacée avec succès !";
 }
 
 function renderWeeks(){
@@ -308,7 +357,6 @@ grid.innerHTML="";
 const first=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1);
 const offset=(first.getDay()+6)%7;
 const total=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,0).getDate();
-
 for(let i=0;i<offset;i++){
 const empty=document.createElement("div");
 empty.className="calendar-day empty";
@@ -328,7 +376,7 @@ number.textContent=day;
 cell.append(number);
 if(record.done){
 const mark=document.createElement("small");
-mark.textContent="✓ Validé";
+mark.textContent="✓";
 cell.append(mark);
 }else if(data.notes[k]){
 const mark=document.createElement("small");
@@ -338,11 +386,18 @@ cell.append(mark);
 cell.addEventListener("click",()=>{
 selectedDate=k;
 renderCalendar();
-renderCalendarDetail(k);
+loadSelectedDay();
 });
 grid.append(cell);
 }
-renderCalendarDetail(selectedDate);
+renderCalendarDetail();
+}
+
+function renderCalendarDetail(){
+const d=new Date(selectedDate+"T12:00:00");
+const title=d.toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const el=document.getElementById("calendarDetailTitle");
+el.textContent=title.charAt(0).toUpperCase()+title.slice(1);
 }
 
 function changeMonth(amount){
@@ -350,43 +405,13 @@ calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+amount,
 renderCalendar();
 }
 
-function renderCalendarDetail(k){
-const box=document.getElementById("calendarDetail");
-const d=new Date(k+"T12:00:00");
-const record=data.days[k]||{};
-const note=data.notes[k]||{};
-const title=d.toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-box.innerHTML="";
-const heading=document.createElement("h3");
-heading.textContent=title.charAt(0).toUpperCase()+title.slice(1);
-const status=document.createElement("p");
-status.textContent=record.done?"✓ Journée validée":"Journée non validée";
-const activity=document.createElement("p");
-activity.textContent="Séance : "+(record.exercise1?"Oui":"Non")+" · Mobilité : "+(record.exercise2?"Oui":"Non");
-const scores=document.createElement("p");
-scores.textContent="Énergie : "+(note.energy||"—")+"/5 · Mobilité : "+(note.mobility||"—")+"/5 · Endurance : "+(note.endurance||"—")+"/5";
-const personal=document.createElement("p");
-personal.textContent=note.notes||"Aucune note personnelle.";
-const edit=document.createElement("p");
-edit.className="muted";
-edit.textContent="Pour modifier cette journée, utilise le suivi de l'accueil à la date du jour.";
-box.append(heading,status,activity,scores,personal,edit);
-}
-
 function render(){
-const current=data.days[date]||{};
-document.getElementById("session").checked=!!current.exercise1;
-document.getElementById("mobilityDone").checked=!!current.exercise2;
-document.getElementById("dayStatus").textContent=current.done?"Journée validée !":"Journée pas encore validée.";
 document.getElementById("total").textContent=Object.values(data.days).filter(d=>d.done).length;
-const note=data.notes[date]||{};
-["energy","mobility","endurance","notes"].forEach(id=>{
-document.getElementById(id).value=note[id]||"";
-});
 const energies=Object.values(data.notes).map(n=>Number(n.energy)).filter(n=>n>=1&&n<=5);
 document.getElementById("averageEnergy").textContent=energies.length?(energies.reduce((a,b)=>a+b,0)/energies.length).toFixed(1)+"/5":"—";
 renderWeeks();
 renderJournal();
+loadSelectedDay();
 if(document.getElementById("calendar").classList.contains("active"))renderCalendar();
 }
 
@@ -421,9 +446,7 @@ reader.readAsText(file);
 
 renderProgram();
 render();
-if("serviceWorker" in navigator){
-navigator.serviceWorker.register("./sw.js");
-}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js");
 </script>
 </body>
 </html>
