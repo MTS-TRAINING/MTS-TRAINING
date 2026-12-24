@@ -1,455 +1,428 @@
- 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08060d">
-  <meta name="description" content="MTS TRAINING - Ton suivi sportif personnel">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icon-512.png">
-  <title>MTS TRAINING</title>
-
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: #08060d;
-      color: #f5efff;
-      font-family: Arial, sans-serif;
-    }
-    header {
-      padding: 22px;
-      border-bottom: 1px solid #38234d;
-      background: #100b18;
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-    .header-inner, main {
-      max-width: 1050px;
-      margin: auto;
-    }
-    h1 { margin: 0; color: #bd8cff; letter-spacing: 3px; }
-    header p { color: #b9a9ca; margin-bottom: 0; }
-    nav {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-top: 18px;
-    }
-    nav button {
-      white-space: nowrap;
-      background: #21172e;
-      color: #d9c5f4;
-      border: 1px solid #493267;
-    }
-    nav button.active {
-      background: #8954d8;
-      color: white;
-    }
-    main { padding: 22px; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
-      gap: 14px;
-    }
-    .card {
-      background: #171020;
-      border: 1px solid #493267;
-      border-radius: 17px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    .stat { font-size: 30px; color: #bd8cff; font-weight: bold; }
-    h2 { color: #c69cff; margin-top: 0; }
-    h3 { color: #d9c5f4; }
-    button, input, textarea, select {
-      font: inherit;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    button {
-      background: #8954d8;
-      color: white;
-      border: 0;
-      cursor: pointer;
-    }
-    button:hover { filter: brightness(1.12); }
-    input, textarea, select {
-      background: #0e0a14;
-      color: white;
-      border: 1px solid #684a8c;
-      width: 100%;
-    }
-    label { display: block; margin: 13px 0; }
-    label input[type="checkbox"] {
-      width: auto;
-      accent-color: #a878f5;
-      margin-right: 8px;
-    }
-    .muted { color: #b9a9ca; }
-    .week-grid {
-      display: grid;
-      grid-template-columns: repeat(7,1fr);
-      gap: 7px;
-    }
-    .week {
-      background: #21172e;
-      border: 1px solid #493267;
-      border-radius: 9px;
-      padding: 12px 3px;
-      text-align: center;
-      font-size: 13px;
-    }
-    .week.done { background: #285b42; border-color: #4ca879; }
-    .bar {
-      height: 9px;
-      background: #30223f;
-      border-radius: 20px;
-      overflow: hidden;
-      margin-top: 9px;
-    }
-    .bar span {
-      display: block;
-      height: 100%;
-      background: #a66aff;
-      width: 0;
-    }
-    .day-row {
-      display: grid;
-      grid-template-columns: 90px 1fr;
-      gap: 10px;
-      align-items: center;
-      margin: 10px 0;
-    }
-    .actions { display: flex; gap: 9px; flex-wrap: wrap; }
-    .secondary { background: #30223f; }
-    @media(max-width:500px) {
-      main { padding: 14px; }
-      header { padding: 16px; }
-      .day-row { grid-template-columns: 1fr; gap: 4px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08060d">
+<meta name="description" content="MTS TRAINING - Ton suivi sportif personnel">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-512.png">
+<title>MTS TRAINING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08060d;color:#f5efff;font-family:Arial,sans-serif}
+header{padding:22px;border-bottom:1px solid #38234d;background:#100b18;position:sticky;top:0;z-index:5}
+.header-inner,main{max-width:1050px;margin:auto}
+h1{margin:0;color:#bd8cff;letter-spacing:3px}
+header p{color:#b9a9ca;margin-bottom:0}
+nav{display:flex;gap:8px;overflow-x:auto;margin-top:18px}
+nav button{white-space:nowrap;background:#21172e;color:#d9c5f4;border:1px solid #493267}
+nav button.active{background:#8954d8;color:white}
+main{padding:22px}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.card{background:#171020;border:1px solid #493267;border-radius:17px;padding:18px;margin-bottom:16px}
+.stat{font-size:30px;color:#bd8cff;font-weight:bold}
+h2{color:#c69cff;margin-top:0}
+h3{color:#d9c5f4}
+button,input,textarea,select{font:inherit;border-radius:10px;padding:12px}
+button{background:#8954d8;color:white;border:0;cursor:pointer}
+button:hover{filter:brightness(1.12)}
+input,textarea,select{background:#0e0a14;color:white;border:1px solid #684a8c;width:100%}
+label{display:block;margin:13px 0}
+label input[type=checkbox]{width:auto;accent-color:#a878f5;margin-right:8px}
+.muted{color:#b9a9ca}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.week{background:#21172e;border:1px solid #493267;border-radius:9px;padding:12px 3px;text-align:center;font-size:13px}
+.week.done{background:#285b42;border-color:#4ca879}
+.bar{height:9px;background:#30223f;border-radius:20px;overflow:hidden;margin-top:9px}
+.bar span{display:block;height:100%;background:#a66aff;width:0}
+.day-row{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:center;margin:10px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.secondary{background:#30223f}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.calendar-head h3{margin:0;text-align:center}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-name{text-align:center;color:#b9a9ca;font-size:12px;padding:7px 0}
+.calendar-day{min-height:55px;background:#21172e;border:1px solid #493267;border-radius:10px;color:white;padding:7px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.calendar-day.empty{background:transparent;border-color:transparent}
+.calendar-day.done{background:#285b42;border-color:#4ca879}
+.calendar-day.today{outline:2px solid #bd8cff}
+.calendar-day.selected{box-shadow:0 0 0 2px #bd8cff}
+.calendar-day small{font-size:10px;color:#d9c5f4}
+.calendar-day.done small{color:#c8ffdc}
+.calendar-detail{margin-top:16px}
+@media(max-width:500px){
+main{padding:14px}header{padding:16px}
+.day-row{grid-template-columns:1fr;gap:4px}
+.calendar-grid{gap:4px}
+.calendar-day{min-height:47px;padding:5px 1px;font-size:13px}
+}
+</style>
 </head>
-
 <body>
 <header>
-  <div class="header-inner">
-    <h1>MTS TRAINING</h1>
-    <p>Ton entraînement. Ta régularité. Ta progression.</p>
-    <nav>
-      <button class="active" data-page="dashboard">Accueil</button>
-      <button data-page="program">Programme</button>
-      <button data-page="weeks">52 semaines</button>
-      <button data-page="journal">Journal</button>
-      <button data-page="settings">Paramètres</button>
-    </nav>
-  </div>
+<div class="header-inner">
+<h1>MTS TRAINING</h1>
+<p>Ton entraînement. Ta régularité. Ta progression.</p>
+<nav>
+<button class="active" data-page="dashboard">Accueil</button>
+<button data-page="program">Programme</button>
+<button data-page="weeks">52 semaines</button>
+<button data-page="calendar">Calendrier</button>
+<button data-page="journal">Journal</button>
+<button data-page="settings">Paramètres</button>
+</nav>
+</div>
 </header>
-
 <main>
 
 <section id="dashboard" class="page active">
-  <h2>Tableau de bord</h2>
-  <p class="muted" id="today"></p>
-
-  <div class="grid">
-    <div class="card">
-      <p class="muted">Journées validées</p>
-      <div class="stat" id="total">0</div>
-    </div>
-    <div class="card">
-      <p class="muted">Semaines suivies</p>
-      <div class="stat" id="weekTotal">0 / 52</div>
-    </div>
-    <div class="card">
-      <p class="muted">Énergie moyenne</p>
-      <div class="stat" id="averageEnergy">—</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Ma journée</h2>
-    <label><input type="checkbox" id="session"> Séance réalisée</label>
-    <label><input type="checkbox" id="mobilityDone"> Mobilité réalisée</label>
-    <button onclick="finishDay()">Valider ma journée</button>
-    <p class="muted" id="dayStatus"></p>
-  </div>
-
-  <div class="card">
-    <h2>Mon suivi du jour</h2>
-    <label>Énergie ressentie (1 à 5)
-      <select id="energy">
-        <option value="">Choisir</option>
-        <option value="1">1</option><option value="2">2</option>
-        <option value="3">3</option><option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-    </label>
-    <label>Mobilité / aisance (1 à 5)
-      <select id="mobility">
-        <option value="">Choisir</option>
-        <option value="1">1</option><option value="2">2</option>
-        <option value="3">3</option><option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-    </label>
-    <label>Endurance ressentie (1 à 5)
-      <select id="endurance">
-        <option value="">Choisir</option>
-        <option value="1">1</option><option value="2">2</option>
-        <option value="3">3</option><option value="4">4</option>
-        <option value="5">5</option>
-      </select>
-    </label>
-    <label>Notes personnelles
-      <textarea id="notes" rows="3" placeholder="Comment s'est passée ma journée ?"></textarea>
-    </label>
-    <button onclick="saveNotes()">Enregistrer mon suivi</button>
-    <p class="muted" id="saved"></p>
-  </div>
+<h2>Tableau de bord</h2>
+<p class="muted" id="today"></p>
+<div class="grid">
+<div class="card"><p class="muted">Journées validées</p><div class="stat" id="total">0</div></div>
+<div class="card"><p class="muted">Semaines suivies</p><div class="stat" id="weekTotal">0 / 52</div></div>
+<div class="card"><p class="muted">Énergie moyenne</p><div class="stat" id="averageEnergy">—</div></div>
+</div>
+<div class="card">
+<h2>Ma journée</h2>
+<label><input type="checkbox" id="session"> Séance réalisée</label>
+<label><input type="checkbox" id="mobilityDone"> Mobilité réalisée</label>
+<button onclick="finishDay()">Valider ma journée</button>
+<p class="muted" id="dayStatus"></p>
+</div>
+<div class="card">
+<h2>Mon suivi du jour</h2>
+<label>Énergie ressentie (1 à 5)<select id="energy"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+<label>Mobilité / aisance (1 à 5)<select id="mobility"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+<label>Endurance ressentie (1 à 5)<select id="endurance"><option value="">Choisir</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+<label>Notes personnelles<textarea id="notes" rows="3" placeholder="Comment s'est passée ma journée ?"></textarea></label>
+<button onclick="saveNotes()">Enregistrer mon suivi</button>
+<p class="muted" id="saved"></p>
+</div>
 </section>
 
 <section id="program" class="page">
-  <h2>Mon programme hebdomadaire</h2>
-  <p class="muted">Personnalise librement le contenu de chaque journée.</p>
-  <div class="card" id="programFields"></div>
-  <button onclick="saveProgram()">Enregistrer mon programme</button>
-  <p class="muted" id="programStatus"></p>
+<h2>Mon programme hebdomadaire</h2>
+<p class="muted">Personnalise librement le contenu de chaque journée.</p>
+<div class="card" id="programFields"></div>
+<button onclick="saveProgram()">Enregistrer mon programme</button>
+<p class="muted" id="programStatus"></p>
 </section>
 
 <section id="weeks" class="page">
-  <h2>Mes 52 semaines</h2>
-  <p class="muted">Chaque case représente une semaine avec au moins une journée enregistrée.</p>
-  <div class="card">
-    <div class="stat" id="weekProgress">0 / 52</div>
-    <div class="bar"><span id="weekBar"></span></div>
-    <p class="muted">Semaines avec activité enregistrée</p>
-  </div>
-  <div class="card">
-    <div class="week-grid" id="weekGrid"></div>
-  </div>
+<h2>Mes 52 semaines</h2>
+<p class="muted">Chaque case représente une semaine avec au moins une journée enregistrée.</p>
+<div class="card">
+<div class="stat" id="weekProgress">0 / 52</div>
+<div class="bar"><span id="weekBar"></span></div>
+<p class="muted">Semaines avec activité enregistrée</p>
+</div>
+<div class="card"><div class="week-grid" id="weekGrid"></div></div>
+</section>
+
+<section id="calendar" class="page">
+<h2>Mon calendrier</h2>
+<p class="muted">Retrouve tes journées enregistrées et consulte ton suivi.</p>
+<div class="card">
+<div class="calendar-head">
+<button class="secondary" onclick="changeMonth(-1)" aria-label="Mois précédent">‹</button>
+<h3 id="calendarMonth"></h3>
+<button class="secondary" onclick="changeMonth(1)" aria-label="Mois suivant">›</button>
+</div>
+<div class="calendar-grid" id="calendarNames"></div>
+<div class="calendar-grid" id="calendarDays"></div>
+<p class="muted">🟢 Journée validée · Violet : aujourd'hui</p>
+</div>
+<div class="card calendar-detail" id="calendarDetail">
+<h3>Sélectionne une journée</h3>
+<p class="muted">Les informations enregistrées apparaîtront ici.</p>
+</div>
 </section>
 
 <section id="journal" class="page">
-  <h2>Mon journal personnel</h2>
-  <p class="muted">Retrouve ici les notes de tes journées enregistrées.</p>
-  <div id="journalEntries"></div>
+<h2>Mon journal personnel</h2>
+<p class="muted">Retrouve ici les notes de tes journées enregistrées.</p>
+<div id="journalEntries"></div>
 </section>
 
 <section id="settings" class="page">
-  <h2>Paramètres</h2>
-  <div class="card">
-    <h3>Sauvegarder mes données</h3>
-    <p class="muted">Télécharge une copie de tes données pour les conserver ou les transférer.</p>
-    <button onclick="exportData()">Exporter mes données</button>
-  </div>
-  <div class="card">
-    <h3>Importer mes données</h3>
-    <input type="file" id="importFile" accept=".json,application/json">
-    <button onclick="importData()">Importer</button>
-    <p class="muted" id="importStatus"></p>
-  </div>
-  <p class="muted">Les données sont actuellement enregistrées dans le navigateur de cet appareil.</p>
+<h2>Paramètres</h2>
+<div class="card">
+<h3>Sauvegarder mes données</h3>
+<p class="muted">Télécharge une copie de tes données pour les conserver ou les transférer.</p>
+<button onclick="exportData()">Exporter mes données</button>
+</div>
+<div class="card">
+<h3>Importer mes données</h3>
+<input type="file" id="importFile" accept=".json,application/json">
+<button onclick="importData()">Importer</button>
+<p class="muted" id="importStatus"></p>
+</div>
+<p class="muted">Les données sont actuellement enregistrées dans le navigateur de cet appareil.</p>
 </section>
-
 </main>
 
 <script>
-const key = "mts-training-data";
-let data = JSON.parse(localStorage.getItem(key) || '{"days":{},"notes":{},"program":{}}');
+const key="mts-training-data";
+let data;
+try{
+data=JSON.parse(localStorage.getItem(key)||'{"days":{},"notes":{},"program":{}}');
+}catch(e){
+data={days:{},notes:{},program:{}};
+}
 data.days ||= {};
 data.notes ||= {};
 data.program ||= {};
 
-const today = new Date();
-const dateKey = d => {
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,"0");
-  const day = String(d.getDate()).padStart(2,"0");
-  return `${y}-${m}-${day}`;
+const today=new Date();
+const dateKey=d=>{
+const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+return `${y}-${m}-${day}`;
 };
-const date = dateKey(today);
-const days = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const date=dateKey(today);
+const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+let calendarDate=new Date(today.getFullYear(),today.getMonth(),1);
+let selectedDate=date;
 
-document.getElementById("today").textContent =
-  today.toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.getElementById("today").textContent=today.toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 
-function save() {
-  localStorage.setItem(key,JSON.stringify(data));
-  render();
+function save(){
+localStorage.setItem(key,JSON.stringify(data));
+render();
 }
 
-function showPage(id) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelector(`[data-page="${id}"]`).classList.add("active");
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelector(`[data-page="${id}"]`).classList.add("active");
+if(id==="calendar")renderCalendar();
 }
 
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click",() => showPage(button.dataset.page));
+document.querySelectorAll("nav button").forEach(button=>{
+button.addEventListener("click",()=>showPage(button.dataset.page));
 });
 
-function finishDay() {
-  const old = data.days[date] || {};
-  data.days[date] = {
-    ...old,
-    exercise1: document.getElementById("session").checked,
-    exercise2: document.getElementById("mobilityDone").checked,
-    done: true
-  };
-  save();
-  document.getElementById("dayStatus").textContent = "Journée enregistrée !";
+function finishDay(){
+const old=data.days[date]||{};
+data.days[date]={...old,exercise1:document.getElementById("session").checked,exercise2:document.getElementById("mobilityDone").checked,done:true};
+save();
+document.getElementById("dayStatus").textContent="Journée enregistrée !";
 }
 
-function saveNotes() {
-  data.notes[date] = {
-    energy: document.getElementById("energy").value,
-    mobility: document.getElementById("mobility").value,
-    endurance: document.getElementById("endurance").value,
-    notes: document.getElementById("notes").value
-  };
-  save();
-  document.getElementById("saved").textContent = "Suivi enregistré !";
+function saveNotes(){
+data.notes[date]={
+energy:document.getElementById("energy").value,
+mobility:document.getElementById("mobility").value,
+endurance:document.getElementById("endurance").value,
+notes:document.getElementById("notes").value
+};
+save();
+document.getElementById("saved").textContent="Suivi enregistré !";
 }
 
-function weekNumber(d) {
-  const x = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
-  x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));
-  const yearStart = new Date(Date.UTC(x.getUTCFullYear(),0,1));
-  return Math.ceil((((x-yearStart)/86400000)+1)/7);
+function weekNumber(d){
+const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));
+const yearStart=new Date(Date.UTC(x.getUTCFullYear(),0,1));
+return Math.ceil((((x-yearStart)/86400000)+1)/7);
 }
 
-function renderProgram() {
-  const container = document.getElementById("programFields");
-  container.innerHTML = "";
-  days.forEach((day,i) => {
-    const label = document.createElement("label");
-    label.className = "day-row";
-    const name = document.createElement("strong");
-    name.textContent = day;
-    const input = document.createElement("input");
-    input.id = "program"+i;
-    input.placeholder = "Ex. : séance, repos, activité...";
-    input.value = data.program[i] || "";
-    label.append(name,input);
-    container.append(label);
-  });
+function renderProgram(){
+const container=document.getElementById("programFields");
+container.innerHTML="";
+days.forEach((day,i)=>{
+const label=document.createElement("label");
+label.className="day-row";
+const name=document.createElement("strong");
+name.textContent=day;
+const input=document.createElement("input");
+input.id="program"+i;
+input.placeholder="Ex. : séance, repos, activité...";
+input.value=data.program[i]||"";
+label.append(name,input);
+container.append(label);
+});
 }
 
-function saveProgram() {
-  days.forEach((day,i) => {
-    data.program[i] = document.getElementById("program"+i).value;
-  });
-  save();
-  document.getElementById("programStatus").textContent = "Programme enregistré !";
+function saveProgram(){
+days.forEach((day,i)=>data.program[i]=document.getElementById("program"+i).value);
+save();
+document.getElementById("programStatus").textContent="Programme enregistré !";
 }
 
-function renderWeeks() {
-  const activeWeeks = new Set();
-  Object.keys(data.days).forEach(k => {
-    const d = new Date(k+"T12:00:00");
-    if (!isNaN(d)) activeWeeks.add(d.getFullYear()+"-"+weekNumber(d));
-  });
-  const count = Math.min(52,activeWeeks.size);
-  document.getElementById("weekTotal").textContent = count+" / 52";
-  document.getElementById("weekProgress").textContent = count+" / 52";
-  document.getElementById("weekBar").style.width = (count/52*100)+"%";
-
-  const grid = document.getElementById("weekGrid");
-  grid.innerHTML = "";
-  for(let i=1;i<=52;i++) {
-    const cell = document.createElement("div");
-    cell.className = "week";
-    cell.textContent = "S"+i;
-    grid.append(cell);
-  }
+function renderWeeks(){
+const activeWeeks=new Set();
+Object.keys(data.days).forEach(k=>{
+const d=new Date(k+"T12:00:00");
+if(!isNaN(d))activeWeeks.add(d.getFullYear()+"-"+weekNumber(d));
+});
+const count=Math.min(52,activeWeeks.size);
+document.getElementById("weekTotal").textContent=count+" / 52";
+document.getElementById("weekProgress").textContent=count+" / 52";
+document.getElementById("weekBar").style.width=(count/52*100)+"%";
+const grid=document.getElementById("weekGrid");
+grid.innerHTML="";
+for(let i=1;i<=52;i++){
+const cell=document.createElement("div");
+cell.className="week";
+cell.textContent="S"+i;
+grid.append(cell);
+}
 }
 
-function renderJournal() {
-  const container = document.getElementById("journalEntries");
-  container.innerHTML = "";
-  const entries = Object.entries(data.notes).sort((a,b)=>b[0].localeCompare(a[0]));
-  if(!entries.length) {
-    container.textContent = "Aucune note enregistrée pour le moment.";
-    return;
-  }
-  entries.forEach(([day,n]) => {
-    const card = document.createElement("div");
-    card.className = "card";
-    const title = document.createElement("h3");
-    title.textContent = day;
-    const note = document.createElement("p");
-    note.textContent = n.notes || "Pas de note personnelle.";
-    card.append(title,note);
-    container.append(card);
-  });
+function renderJournal(){
+const container=document.getElementById("journalEntries");
+container.innerHTML="";
+const entries=Object.entries(data.notes).sort((a,b)=>b[0].localeCompare(a[0]));
+if(!entries.length){container.textContent="Aucune note enregistrée pour le moment.";return;}
+entries.forEach(([day,n])=>{
+const card=document.createElement("div");
+card.className="card";
+const title=document.createElement("h3");
+title.textContent=day;
+const note=document.createElement("p");
+note.textContent=n.notes||"Pas de note personnelle.";
+card.append(title,note);
+container.append(card);
+});
 }
 
-function render() {
-  const current = data.days[date] || {};
-  document.getElementById("session").checked = !!current.exercise1;
-  document.getElementById("mobilityDone").checked = !!current.exercise2;
-  document.getElementById("dayStatus").textContent =
-    current.done ? "Journée validée !" : "Journée pas encore validée.";
+function renderCalendar(){
+const monthTitle=calendarDate.toLocaleDateString("fr-CH",{month:"long",year:"numeric"});
+document.getElementById("calendarMonth").textContent=monthTitle.charAt(0).toUpperCase()+monthTitle.slice(1);
+const names=document.getElementById("calendarNames");
+names.innerHTML="";
+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach(n=>{
+const el=document.createElement("div");
+el.className="calendar-name";
+el.textContent=n;
+names.append(el);
+});
+const grid=document.getElementById("calendarDays");
+grid.innerHTML="";
+const first=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1);
+const offset=(first.getDay()+6)%7;
+const total=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,0).getDate();
 
-  document.getElementById("total").textContent =
-    Object.values(data.days).filter(d=>d.done).length;
-
-  const note = data.notes[date] || {};
-  ["energy","mobility","endurance","notes"].forEach(id => {
-    document.getElementById(id).value = note[id] || "";
-  });
-
-  const energies = Object.values(data.notes)
-    .map(n=>Number(n.energy)).filter(n=>n>=1 && n<=5);
-  document.getElementById("averageEnergy").textContent =
-    energies.length ? (energies.reduce((a,b)=>a+b,0)/energies.length).toFixed(1)+"/5" : "—";
-
-  renderWeeks();
-  renderJournal();
+for(let i=0;i<offset;i++){
+const empty=document.createElement("div");
+empty.className="calendar-day empty";
+grid.append(empty);
+}
+for(let day=1;day<=total;day++){
+const d=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),day);
+const k=dateKey(d);
+const record=data.days[k]||{};
+const cell=document.createElement("button");
+cell.className="calendar-day";
+if(record.done)cell.classList.add("done");
+if(k===date)cell.classList.add("today");
+if(k===selectedDate)cell.classList.add("selected");
+const number=document.createElement("span");
+number.textContent=day;
+cell.append(number);
+if(record.done){
+const mark=document.createElement("small");
+mark.textContent="✓ Validé";
+cell.append(mark);
+}else if(data.notes[k]){
+const mark=document.createElement("small");
+mark.textContent="Note";
+cell.append(mark);
+}
+cell.addEventListener("click",()=>{
+selectedDate=k;
+renderCalendar();
+renderCalendarDetail(k);
+});
+grid.append(cell);
+}
+renderCalendarDetail(selectedDate);
 }
 
-function exportData() {
-  const blob = new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "MTS-TRAINING-sauvegarde.json";
-  a.click();
-  URL.revokeObjectURL(url);
+function changeMonth(amount){
+calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+amount,1);
+renderCalendar();
 }
 
-function importData() {
-  const file = document.getElementById("importFile").files[0];
-  if(!file) {
-    document.getElementById("importStatus").textContent = "Choisis d'abord un fichier.";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const imported = JSON.parse(reader.result);
-      if(!imported.days || !imported.notes) throw new Error();
-      data = imported;
-      data.program ||= {};
-      save();
-      document.getElementById("importStatus").textContent = "Importation réussie !";
-    } catch {
-      document.getElementById("importStatus").textContent = "Fichier invalide.";
-    }
-  };
-  reader.readAsText(file);
+function renderCalendarDetail(k){
+const box=document.getElementById("calendarDetail");
+const d=new Date(k+"T12:00:00");
+const record=data.days[k]||{};
+const note=data.notes[k]||{};
+const title=d.toLocaleDateString("fr-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+box.innerHTML="";
+const heading=document.createElement("h3");
+heading.textContent=title.charAt(0).toUpperCase()+title.slice(1);
+const status=document.createElement("p");
+status.textContent=record.done?"✓ Journée validée":"Journée non validée";
+const activity=document.createElement("p");
+activity.textContent="Séance : "+(record.exercise1?"Oui":"Non")+" · Mobilité : "+(record.exercise2?"Oui":"Non");
+const scores=document.createElement("p");
+scores.textContent="Énergie : "+(note.energy||"—")+"/5 · Mobilité : "+(note.mobility||"—")+"/5 · Endurance : "+(note.endurance||"—")+"/5";
+const personal=document.createElement("p");
+personal.textContent=note.notes||"Aucune note personnelle.";
+const edit=document.createElement("p");
+edit.className="muted";
+edit.textContent="Pour modifier cette journée, utilise le suivi de l'accueil à la date du jour.";
+box.append(heading,status,activity,scores,personal,edit);
+}
+
+function render(){
+const current=data.days[date]||{};
+document.getElementById("session").checked=!!current.exercise1;
+document.getElementById("mobilityDone").checked=!!current.exercise2;
+document.getElementById("dayStatus").textContent=current.done?"Journée validée !":"Journée pas encore validée.";
+document.getElementById("total").textContent=Object.values(data.days).filter(d=>d.done).length;
+const note=data.notes[date]||{};
+["energy","mobility","endurance","notes"].forEach(id=>{
+document.getElementById(id).value=note[id]||"";
+});
+const energies=Object.values(data.notes).map(n=>Number(n.energy)).filter(n=>n>=1&&n<=5);
+document.getElementById("averageEnergy").textContent=energies.length?(energies.reduce((a,b)=>a+b,0)/energies.length).toFixed(1)+"/5":"—";
+renderWeeks();
+renderJournal();
+if(document.getElementById("calendar").classList.contains("active"))renderCalendar();
+}
+
+function exportData(){
+const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="MTS-TRAINING-sauvegarde.json";
+a.click();
+URL.revokeObjectURL(url);
+}
+
+function importData(){
+const file=document.getElementById("importFile").files[0];
+if(!file){document.getElementById("importStatus").textContent="Choisis d'abord un fichier.";return;}
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const imported=JSON.parse(reader.result);
+if(!imported.days||!imported.notes)throw new Error();
+data=imported;
+data.program ||= {};
+save();
+document.getElementById("importStatus").textContent="Importation réussie !";
+}catch{
+document.getElementById("importStatus").textContent="Fichier invalide.";
+}
+};
+reader.readAsText(file);
 }
 
 renderProgram();
 render();
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
+if("serviceWorker" in navigator){
+navigator.serviceWorker.register("./sw.js");
 }
 </script>
 </body>
